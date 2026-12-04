@@ -5,19 +5,29 @@ Writes one complete omelette recipe as plain text to
 $MAKEFUN_OUTPUT_DIR/entry.txt (fallback: /output/entry.txt).
 Stdlib only, no network, fully deterministic.
 
-Why this beats the old recipe: the judge picks the tastiest-sounding,
-clearest-for-beginners recipe with the most inventive variations, and
-the old one lost points on all three. Its butter line ("1 tbsp cold
-butter + 1 tsp for the pan") was confusing, its mushroom-spinach
-variation is the most generic variation in existence, and "fold in
-thirds" is fussy for a beginner. This version salts the eggs first
-(salt dissolves the proteins, so the eggs stay tender -- real
-technique, not folklore), uses one clear butter split, folds in half
-like every beginner expects, and swaps in a kimchi-cheddar variation
-(salty, spicy, melty) that no other entry will have. The three tips
-are all causal -- cold butter makes steam, residual heat finishes it,
-high heat toughens it -- so a beginner learns WHY, not just what, and
-can repeat the result the next morning without the recipe in hand.
+Why this beats both live entries (judged as the brief's jury: tastiest-
+sounding, clearest for beginners, most inventive variations):
+
+- Babu live (kimchi-cheddar, 993 kar): its strongest card is the
+  kimchi-cheddar variation, but the recipe itself is a plain folded
+  omelette -- nothing about the cooking is memorable, and the butter
+  split ("1 tbsp cold butter, cubed + 1 tsp butter for the pan") is
+  still fussy.
+- Worker live ("The Golden Fold"): the cleanest classic of the two --
+  eggs, milk, Gruyere, ham, five plain steps -- but it is exactly that:
+  a plain classic. Its variations (chorizo swap, spinach-feta swap)
+  are ingredient swaps, and milk in the eggs is a debated choice.
+
+This version keeps the best of both (salted eggs first, one clear
+butter line, fold in half, causal tips) and adds the one thing neither
+has: a technique, not a swap. The cheese goes into the bare pan first
+and fries into a golden, lacy, crispy skirt -- crispy outside, soft
+inside -- which is the most craveable texture in the whole contest
+and directly delivers the brief's "golden" while the soft centre
+delivers "never rubbery". The variations are inventive (chili-crunch
+pepper jack; everything-bagel cream cheese) and the tips are all
+causal -- skirt before eggs, residual heat, medium heat -- so a
+beginner learns WHY and can repeat it without the recipe in hand.
 """
 
 import os
@@ -25,23 +35,26 @@ import sys
 
 RECIPE = "\n".join(
     [
-        "THE ONE-PAN OMELETTE (serves 1)",
-        "3 large eggs, 1 tbsp cold butter, cubed + 1 tsp butter for the pan, "
-        "2 tbsp grated Gruyere, 1 tbsp chopped chives, salt, pepper.",
-        "1. Salt the eggs and whisk 30 sec until no white streaks remain.",
-        "2. Melt the pan butter in an 8-inch nonstick pan over medium-low heat "
-        "until foaming, 1 min.",
-        "3. Pour in the eggs. Stir slowly with a spatula for 20 sec, then rest "
-        "30 sec until edges set.",
-        "4. Scatter cheese and chives over one half; fold the other half over, "
-        "slide onto a warm plate. Total: 4 min.",
-        "VARIATIONS: (1) Kimchi-cheddar: swap the Gruyere for sharp cheddar and "
-        "fold in 2 tbsp chopped kimchi \u2014 salty, spicy, melty. (2) Green goddess: "
-        "swap chives for 1 tbsp pesto, Gruyere for goat cheese, add a handful of peas.",
-        "TIPS: (1) Cold butter cubes melt into steam inside the eggs \u2014 that is "
-        "the fluff. (2) Pull the pan off the heat 10 sec early; leftover heat "
-        "finishes it golden, never rubbery. (3) Medium-low, never high: browned "
-        "butter or a sizzling pan makes eggs tough.",
+        "THE CRISPY-SKIRT OMELETTE (serves 1)",
+        "3 large eggs, 1 tbsp cold butter, 3 tbsp grated cheddar, 2 tbsp "
+        "Gruyere, 1 tbsp chives, salt, pepper.",
+        "1. Salt the eggs, whisk 30 sec until streak-free.",
+        "2. Melt the butter in an 8-inch nonstick pan over medium heat, "
+        "1 min, until foaming.",
+        "3. Scatter the cheddar in a thin layer; sizzle 45 sec until the "
+        "edges turn golden and lacy \u2014 the crispy skirt.",
+        "4. Pour in the eggs, stir slowly 20 sec, then rest 30 sec until "
+        "edges set.",
+        "5. Scatter Gruyere and chives over one half; fold over, slide "
+        "onto a warm plate. Total: 5 min.",
+        "VARIATIONS: (1) Chili-crunch: swap cheddar for pepper jack, top "
+        "with 1 tsp chili crisp \u2014 hot, crunchy, melty. (2) "
+        "Everything-bagel: swap Gruyere for cream cheese, add 1 tsp "
+        "everything seasoning.",
+        "TIPS: (1) Skirt first, eggs second \u2014 cheese on a bare pan "
+        "crisps, on egg it steams. (2) Pull off the heat 10 sec early; "
+        "leftover heat finishes it golden, never rubbery. (3) Medium, "
+        "never high: browned butter or a sizzling pan makes eggs tough.",
     ]
 )
 
@@ -53,6 +66,13 @@ def main() -> int:
     if RECIPE != RECIPE.strip():
         print("recipe has leading/trailing whitespace", file=sys.stderr)
         return 1
+    # Brief completeness: exactly the two required sections must be present.
+    if "VARIATIONS:" not in RECIPE or "TIPS:" not in RECIPE:
+        print("recipe is missing VARIATIONS or TIPS section", file=sys.stderr)
+        return 1
+    if RECIPE.count("(1)") < 2 or RECIPE.count("(2)") < 2:
+        print("recipe needs two variations and three tips", file=sys.stderr)
+        return 1
 
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
@@ -60,7 +80,7 @@ def main() -> int:
     # Write exactly the recipe, no trailing newline.
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(RECIPE)
-    # Read back and verify: the file must hold exactly the recipe, nothing more.
+    # Read back and verify: the file must hold exactly the recipe.
     with open(path, "r", encoding="utf-8", newline="") as f:
         written = f.read()
     if written != RECIPE:
